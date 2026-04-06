@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control — Space Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 48 48" width="48" height="48">
+                    <path d="M24 4 L28 18 L24 44 L20 18 Z" fill="url(#rocketGrad)" />
+                    <path d="M18 32 L14 40 L20 36 Z" fill="#ff6b35" opacity="0.8"/>
+                    <path d="M30 32 L34 40 L28 36 Z" fill="#ff6b35" opacity="0.8"/>
+                    <ellipse cx="24" cy="16" rx="3" ry="4" fill="#4fc3f7" opacity="0.6"/>
+                    <path d="M22 44 L24 52 L26 44" fill="#ff9800" opacity="0.7"/>
+                    <path d="M21 44 L24 56 L27 44" fill="#ff6b35" opacity="0.4"/>
+                    <defs>
+                        <linearGradient id="rocketGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#e0e0e0"/>
+                            <stop offset="100%" stop-color="#9e9e9e"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div>
+                    <h1>MISSION CONTROL</h1>
+                    <p class="subtitle">Live Space Intelligence Dashboard</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <span class="stat-value" id="launch-countdown">--</span>
+                    <span class="stat-label">Next Launch</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="iss-speed">--</span>
+                    <span class="stat-label">ISS Speed</span>
+                </div>
+                <div class="stat pulse-dot-container">
+                    <span class="pulse-dot"></span>
+                    <span class="stat-value live-text">LIVE</span>
+                    <span class="stat-label">Tracking</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="section-nav">
+        <button class="nav-btn active" data-section="news">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            Space News
+        </button>
+        <button class="nav-btn" data-section="launches">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            Launch Timeline
+        </button>
+        <button class="nav-btn" data-section="iss">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            ISS Tracker
+        </button>
+    </nav>
+
+    <main>
+        <!-- SPACE NEWS SECTION -->
+        <section id="news" class="section active">
+            <div class="section-header">
+                <h2>Noteworthy Space News</h2>
+                <p class="section-desc">Curated stories worth paying attention to</p>
+            </div>
+            <div id="news-grid" class="news-grid">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Fetching latest space intelligence...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LAUNCH TIMELINE SECTION -->
+        <section id="launches" class="section">
+            <div class="section-header">
+                <h2>Upcoming Launches</h2>
+                <p class="section-desc">Visual timeline of scheduled rocket launches</p>
+            </div>
+            <div id="launch-timeline" class="launch-timeline">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading launch manifest...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ISS TRACKER SECTION -->
+        <section id="iss" class="section">
+            <div class="section-header">
+                <h2>ISS Live Tracker</h2>
+                <p class="section-desc">Real-time position of the International Space Station</p>
+            </div>
+            <div class="iss-container">
+                <div class="iss-map-wrapper">
+                    <canvas id="iss-map"></canvas>
+                    <div class="iss-info-overlay" id="iss-info">
+                        <div class="iss-coord">
+                            <span class="coord-label">LAT</span>
+                            <span class="coord-value" id="iss-lat">--</span>
+                        </div>
+                        <div class="iss-coord">
+                            <span class="coord-label">LON</span>
+                            <span class="coord-value" id="iss-lon">--</span>
+                        </div>
+                        <div class="iss-coord">
+                            <span class="coord-label">ALT</span>
+                            <span class="coord-value" id="iss-alt">~408 km</span>
+                        </div>
+                        <div class="iss-coord">
+                            <span class="coord-label">SPEED</span>
+                            <span class="coord-value" id="iss-vel">~27,600 km/h</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="iss-details">
+                    <div class="iss-crew-panel">
+                        <h3>Current Crew</h3>
+                        <div id="iss-crew" class="crew-list">
+                            <div class="loading-state small">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="iss-facts-panel">
+                        <h3>Station Facts</h3>
+                        <div class="facts-grid">
+                            <div class="fact">
+                                <span class="fact-value">460 tons</span>
+                                <span class="fact-label">Mass</span>
+                            </div>
+                            <div class="fact">
+                                <span class="fact-value">109m</span>
+                                <span class="fact-label">Width</span>
+                            </div>
+                            <div class="fact">
+                                <span class="fact-value">16</span>
+                                <span class="fact-label">Orbits/Day</span>
+                            </div>
+                            <div class="fact">
+                                <span class="fact-value" id="iss-days">--</span>
+                                <span class="fact-label">Days in Orbit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Data from Spaceflight News API, Launch Library 2 & Open Notify</p>
+        <p class="footer-sub">Built with passion for the cosmos</p>
+    </footer>
+
+    <script src="starfield.js"></script>
+    <script src="news.js"></script>
+    <script src="launches.js"></script>
+    <script src="iss.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
